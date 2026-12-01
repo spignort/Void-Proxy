@@ -1,16 +1,16 @@
 "use strict";
 const stockSW = "/uv/sw.js";
-const swAllowedHostnames = ["localhost", "127.0.0.1"];
+
 async function registerSW() {
 	if (!navigator.serviceWorker) {
-		if (
-			location.protocol !== "https:" &&
-			!swAllowedHostnames.includes(location.hostname)
-		)
-			throw new Error("Service workers cannot be registered without https.");
 		throw new Error("Your browser doesn't support service workers.");
 	}
-	const registration = await navigator.serviceWorker.register(stockSW);
+
+	const registerPromise = navigator.serviceWorker.register(stockSW);
+	const timeoutPromise = new Promise((_, reject) =>
+		setTimeout(() => reject(new Error("Service worker registration timed out")), 10000)
+	);
+	const registration = await Promise.race([registerPromise, timeoutPromise]);
 	const worker =
 		registration.installing || registration.waiting || registration.active;
 	if (worker && worker.state !== "activated") {

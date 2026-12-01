@@ -22,18 +22,14 @@ app.use("/epoxy/", express.static(epoxyPath));
 app.use("/baremux/", express.static(baremuxPath));
 
 app.all("/wisp/", (req, res) => {
-	// NOTE: this route only answers plain HTTP. Real Wisp traffic needs a
-	// WebSocket upgrade, handled in src/index.js. Serverless platforms
-	// (Vercel) don't support upgrades, so the frontend auto-fails-over to
-	// a public/external Wisp server (see public/index.js).
 	if (req.headers.upgrade?.toLowerCase() === "websocket") {
 		res.status(426).send(
-			"Wisp requires a WebSocket upgrade. This host accepted the upgrade header but cannot complete raw WebSocket upgrades here (expected on Vercel serverless) — the frontend will fail over to an external Wisp server, or point it at your own via ?wisp=wss://your-server/wisp/.",
+			"Wisp requires a WebSocket upgrade. This host does not support raw WebSocket upgrades on this route — host the server on a VPS/Railway/Node host, or point the frontend at an external Wisp server.",
 		);
 		return;
 	}
 	res.status(426).send(
-		"Wisp endpoint: connect with a WebSocket client (wss://<host>/wisp/). If you see this on Vercel, that is expected — Vercel serverless does not support WebSocket upgrades, so the frontend uses an external Wisp server instead.",
+		"Wisp endpoint: connect with a WebSocket client (wss://<host>/wisp/).",
 	);
 });
 

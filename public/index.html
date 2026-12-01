@@ -43,7 +43,7 @@
       <button id="uv-home" class="topbar-btn" type="button" title="Home" aria-label="Home">
         <img src="icons/home.svg" alt="" width="18" height="18" draggable="false">
       </button>
-      <form id="uv-topbar-form" class="topbar-url-wrap">
+      <form id="uv-topbar-form" class="topbar-url-wrap" onsubmit="return false;">
         <input
           id="uv-topbar-address"
           type="text"
@@ -65,7 +65,7 @@
   <main class="page">
     <h1>Void Proxy</h1>
     <p class="subtitle">made by spignortin</p>
-    <form id="uv-form" class="search" role="search">
+    <form id="uv-form" class="search" role="search" onsubmit="return false;">
       <input id="uv-search-engine" value="https://duckduckgo.com/?q=%s&ia=web" type="hidden">
       <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="11" cy="11" r="7"></circle>
@@ -79,7 +79,7 @@
         placeholder="Search the web or enter a URL"
         aria-label="Search or enter a URL"
       >
-      <button type="submit" aria-label="Go">
+      <button type="button" aria-label="Go" onclick="event.preventDefault(); navigate(document.getElementById('uv-address').value); return false;">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="5" y1="12" x2="19" y2="12"></line>
           <polyline points="12 5 19 12 12 19"></polyline>
@@ -88,6 +88,7 @@
     </form>
     <p id="uv-error"></p>
     <pre id="uv-error-code"></pre>
+    <div id="uv-loading" hidden>Loading...</div>
   </main>
   <iframe id="uv-frame" title="education"></iframe>
   <script src="register-sw.js"></script>
