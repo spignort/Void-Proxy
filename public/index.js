@@ -88,6 +88,17 @@ function syncTopbarAddress() {
 	if (decoded) topbarAddress.value = decoded;
 }
 
+function getWispUrl() {
+	const configured = (window.__VOID_WISP_URL__ || "").trim();
+	if (configured) return configured;
+	return (
+		(location.protocol === "https:" ? "wss" : "ws") +
+		"://" +
+		location.host +
+		"/wisp/"
+	);
+}
+
 async function navigate(rawValue) {
 	const input = (rawValue || "").trim();
 	if (!input) {
@@ -110,11 +121,7 @@ async function navigate(rawValue) {
 		return;
 	}
 	const url = search(input, searchEngine.value);
-	let wispUrl =
-		(location.protocol === "https:" ? "wss" : "ws") +
-		"://" +
-		location.host +
-		"/wisp/";
+	const wispUrl = getWispUrl();
 	try {
 		if ((await connection.getTransport()) !== "/epoxy/index.mjs") {
 			await connection.setTransport("/epoxy/index.mjs", [
@@ -123,7 +130,11 @@ async function navigate(rawValue) {
 		}
 	} catch (err) {
 		error.textContent = "Failed to connect to the proxy transport.";
-		errorCode.textContent = err.toString();
+		const hint =
+			(window.__VOID_WISP_URL__ || "").trim() === ""
+				? "\n\nNo external Wisp is configured. Static hosts like Vercel cannot run /wisp/; set WISP_URL to a wss:// Wisp server and redeploy."
+				: "";
+		errorCode.textContent = `${err}\nWisp: ${wispUrl}${hint}`;
 		loading.hidden = true;
 		return;
 	}
